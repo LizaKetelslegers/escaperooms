@@ -1,0 +1,288 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape from Whitechapel</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IM+Fell+English+SC&family=Libre+Franklin:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#efe8dc,#16140f);--panel:light-dark(#fbf7ef,#221f18);--ink:light-dark(#1d1a14,#efe8dc);--soft:light-dark(#5b5345,#b8ad98);--dark:#2a2620;--brick:#8e2f25;--gas:#e3a43b;--line:light-dark(#d8cdb9,#3b352a)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 "Libre Franklin",system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"IM Fell English SC",Georgia,serif;font-weight:400;line-height:1.05;margin:0 0 .4em}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:8px;border:0;background:var(--brick);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gas);outline-offset:2px}
+input{font:inherit;font-size:17px;min-height:44px;padding:0 12px;border-radius:8px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--dark);color:#efe8dc;position:sticky;top:0;z-index:5;border-bottom:3px solid var(--gas)}
+header .in{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header b{font-family:"IM Fell English SC",serif;font-weight:400;font-size:26px}
+#timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;background:#0008;padding:2px 14px;border-radius:8px}
+#timer.low{background:var(--brick)}
+#letters{display:flex;gap:6px;flex-wrap:wrap}
+#letters span{width:32px;height:40px;border-radius:6px;border:2px dashed #efe8dc70;display:grid;place-items:center;font-weight:800;font-size:20px}
+#letters span.got{background:var(--gas);border:0;color:#2a1a00}
+.meta{font-size:14px;opacity:.85}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px;position:relative;z-index:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(42px,7vw,68px);color:var(--brick)}
+.hero svg{width:100%;height:auto;border-radius:14px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.steps span{padding:6px 12px;border-radius:99px;border:2px solid var(--line);font-size:14px;font-weight:700}
+.steps span.on{border-color:var(--brick);color:var(--brick)}
+.steps span.done{background:var(--dark);border-color:var(--dark);color:#efe8dc}
+.room{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.room{grid-template-columns:minmax(0,1fr)}}
+.room h2{font-size:clamp(32px,5vw,46px);color:var(--brick)}
+.paper{background:light-dark(#f6efe0,#2c2820);border-radius:6px;padding:18px 20px;border:1px solid var(--line);white-space:pre-line;font-family:Georgia,serif}
+.paper h3{font-family:"IM Fell English SC",serif;font-weight:400;font-size:26px;margin:0;text-align:center;white-space:normal}
+.lock{background:var(--dark);color:#efe8dc;border-radius:14px;padding:20px;display:grid;gap:12px;align-content:start}
+.lock input{background:#fff;color:#1d1a14;border-color:#fff;font-size:22px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;width:100%}
+.lock .msg{min-height:1.5em;font-weight:700}
+.lock button{background:var(--gas);color:#2a1a00}
+.lock .hintbtn{background:transparent;border:2px solid #efe8dc80;color:#efe8dc}
+.hint{background:#ffffff18;border-radius:8px;padding:10px 12px;font-size:15px}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+ol.q{padding-left:1.3em;display:grid;gap:12px}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opts button{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.opts button.sel{border-color:var(--brick);background:light-dark(#f4dfd9,#4a221c)}
+.opts i{font-style:normal;background:var(--gas);color:#2a1a00;border-radius:5px;padding:0 7px;margin-right:6px}
+.cipher{font-family:"Courier New",monospace;font-size:clamp(20px,4vw,28px);font-weight:700;letter-spacing:.12em;text-align:center;padding:16px;background:var(--dark);color:var(--gas);border-radius:8px;margin:12px 0}
+.abc{display:grid;grid-template-columns:repeat(13,minmax(0,1fr));gap:3px;font-family:"Courier New",monospace;font-weight:700;text-align:center;font-size:15px}
+.abc span{border:1px solid var(--line);border-radius:4px;padding:4px 0}
+.sus{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;margin:12px 0}
+.sus div{border:1px solid var(--line);border-radius:10px;padding:12px;font-size:15px;background:light-dark(#f6efe0,#2c2820)}
+.sus b{display:block;font-size:17px}
+.prices{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.prices span{padding:6px 12px;border-radius:8px;background:var(--dark);color:#efe8dc;font-weight:700}
+.solved{text-align:center;padding:40px 22px}
+.big{font-size:60px;color:var(--gas);font-family:"IM Fell English SC",serif}
+details{margin-top:18px;font-size:14px;color:var(--soft)}
+.fog{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.fog i{position:absolute;width:60vw;height:30vh;border-radius:50%;background:radial-gradient(closest-side,light-dark(#ffffff90,#ffffff12),transparent);animation:drift linear infinite}
+@keyframes drift{from{transform:translateX(-70vw)}to{transform:translateX(120vw)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <b>Escape from Whitechapel</b>
+  <div id="letters" aria-label="Golden letters"></div>
+  <div class="meta" id="teamline"></div>
+  <div id="timer">40:00</div>
+</div></header>
+<div class="fog" id="fog" aria-hidden="true"></div>
+<main>
+  <section class="hero" id="intro">
+    <div>
+      <h1>Escape from Whitechapel</h1>
+      <p>London, autumn 1888. You are new constables at the Whitechapel police station. Tonight the fog is so thick that you can't see your own hands, and somebody has locked you in. You must bring an important box of evidence to Scotland Yard before midnight.</p>
+      <p>Open <strong>eight locked rooms</strong> with puzzles in English and logic, and collect the <strong>golden letters</strong>. You have <strong>40 minutes</strong>. Every room has two hints, but each hint costs you <strong>2 minutes</strong>.</p>
+      <div class="row"><input id="team" placeholder="Team name" aria-label="Team name"><button id="start">Start the clock</button></div>
+    </div>
+    <svg viewBox="0 0 400 300" role="img" aria-label="Foggy Victorian street at night with a gas lamp and a clock tower">
+      <rect width="400" height="300" fill="#1f1c17"/>
+      <rect x="300" y="40" width="44" height="210" fill="#2f2a22"/><path d="M296 40 L322 6 L348 40Z" fill="#2f2a22"/>
+      <circle cx="322" cy="78" r="16" fill="#efe8dc"/><path d="M322 78 V67 M322 78 L330 82" stroke="#1f1c17" stroke-width="3"/>
+      <rect x="20" y="110" width="110" height="160" fill="#5a2a20"/><rect x="140" y="140" width="100" height="130" fill="#4a241c"/>
+      <g fill="#e3a43b" opacity=".85"><rect x="38" y="130" width="22" height="28"/><rect x="88" y="130" width="22" height="28"/><rect x="38" y="185" width="22" height="28"/><rect x="160" y="160" width="20" height="26"/></g>
+      <rect x="92" y="190" width="22" height="80" fill="#2a1712"/>
+      <rect x="258" y="120" width="6" height="150" fill="#14120e"/><path d="M248 104 h26 l-5 18 h-16Z" fill="#14120e"/>
+      <circle cx="261" cy="113" r="30" fill="#e3a43b" opacity=".25"/><circle cx="261" cy="113" r="7" fill="#ffd27a"/>
+      <rect y="268" width="400" height="32" fill="#14120e"/>
+      <g fill="#efe8dc" opacity=".14"><ellipse cx="90" cy="250" rx="150" ry="30"/><ellipse cx="300" cy="225" rx="160" ry="34"/><ellipse cx="200" cy="285" rx="220" ry="26"/></g>
+    </svg>
+  </section>
+  <div id="game" class="hide"></div>
+</main>
+
+<script>
+{
+const rooms=[
+ {id:"news",name:"The newspaper",skill:"Reading",gold:"N",code:["573"],
+  after:"The drawer of the desk opens. Inside is a golden letter and the notebook of an old constable.",
+  hints:["Read the three questions at the end first. Then look for the numbers in the article.","Careful: 70,000, 'eight or ten' and four o'clock are traps. How many jobs for children does the article name?"],
+  html:`<p>On the desk lies today's newspaper. The drawer has a lock with three numbers.</p>
+<div class="paper"><h3>The East London Gazette</h3>
+<em>Monday, 1st October 1888</em>
+
+<strong>LIFE IN WHITECHAPEL</strong>
+Whitechapel is one of the poorest parts of London. More than 70,000 people live here, often eight or ten people in one small room. Many children work instead of going to school: they work as chimney sweeps, as match girls or as newspaper boys. Many families eat only bread and tea.
+
+At night, the streets are dark and foggy. The lamplighter starts his work at four o'clock in the afternoon, and by seven o'clock all the gas lamps are burning. But many small streets have no lamps at all.
+
+This autumn, everybody is talking about a mysterious criminal. The newspapers call him 'Jack the Ripper', but nobody knows who he is. Since September, the police have sent five extra constables to walk through Whitechapel every night, and people have sent hundreds of letters with tips.</div>
+<p><strong>The code:</strong></p>
+<ol class="q"><li>the number of extra constables who walk through Whitechapel every night</li><li>the time when all the gas lamps are burning</li><li>the number of different jobs for children in the article</li></ol>`},
+ {id:"notebook",name:"The constable's notebook",skill:"Past simple",gold:"E",code:["clues"],
+  after:"In the back of the notebook you find a golden letter and a dirty piece of paper with strange letters on it...",
+  hints:["Some verbs are irregular: they don't get -ed. Think of your list of irregular verbs: hear, stand, run, see...","After didn't, you use the infinitive (the verb without -ed). The letters make a word: what does a detective look for?"],
+  html:`<p>The old constable wrote down what he saw last night. Choose the right past simple form. Each correct answer gives you a letter for the code.</p><ol class="q" id="pq"></ol>`},
+ {id:"cipher",name:"The secret note",skill:"Logic: crack the cipher",gold:"C",code:["clock"],
+  after:"You look behind the big clock on the wall... There it is: a small key and a golden letter!",
+  hints:["Compare GDUN and DARK. How many places in the alphabet does D move to become G?","Every letter moved 3 places forward. So to read the note, go 3 places back: W becomes T, K becomes H..."],
+  html:`<p>A pickpocket gang dropped this note in the station. They use a secret code: every letter moved a few places in the alphabet. One word you know already: <strong>GDUN</strong> means <strong>DARK</strong>.</p>
+<div class="cipher">WKH NHB LV EHKLQG WKH FORFN</div>
+<div class="abc" aria-hidden="true">${"ABCDEFGHIJKLMNOPQRSTUVWXYZ".split("").map(c=>`<span>${c}</span>`).join("")}</div>
+<p><strong>Where is the key?</strong> Enter the <strong>last word</strong> of the message.</p>`},
+ {id:"watch",name:"The stolen pocket watch",skill:"Reading and logic",gold:"E",code:["ned"],
+  after:"Ned gives back the pocket watch. Inside the lid, somebody has hidden a golden letter. Then you hear a boy shouting in the street...",
+  hints:["Read the three witness statements. Cross out a child every time a statement doesn't fit.","Look at their hands, their heads and where they were at five o'clock. Only one child fits all three statements."],
+  html:`<p>At five o'clock, a rich gentleman lost his gold pocket watch. Four children were in the street that afternoon. Read what they say and the three witness statements. Who is the thief? Enter the <strong>name</strong>.</p>
+<div class="sus">
+<div><b>Ned, 12, chimney sweep</b>"My hands and face are black from the chimneys. I wear an old cap. At five o'clock I was at the market, looking for work."</div>
+<div><b>Molly, 13, flower seller</b>"I wear a bonnet, and I always keep my hands clean for my flowers. I was selling flowers at the market all afternoon."</div>
+<div><b>Archie, 11, newspaper boy</b>"My fingers are black from the ink of the newspapers. I never wear a hat: I lost mine last winter. At five o'clock I was at the market, shouting the news."</div>
+<div><b>Fanny, 12, match girl</b>"My fingers are black from the matches. I wear my brother's cap. At five o'clock I was down by the river, selling matches to sailors."</div>
+</div>
+<p><strong>Witnesses say:</strong></p>
+<ol class="q"><li>"The thief had black fingers."</li><li>"The thief was wearing something on his or her head."</li><li>"I saw the thief at the market at five o'clock."</li></ol>`},
+ {id:"boy",name:"The newspaper boy",skill:"Listening",gold:"I",code:["1214"],
+  after:"The back door of the station opens with a loud creak. On the step lies a golden letter. Across the street, a coffee stall is still open...",
+  hints:["Don't use the year. The code has four numbers.","Listen to the end: the newspaper boy changes the order. What comes first, the office or the bells?"],
+  html:`<p>A newspaper boy knocks on the window. He has a message from the inspector. Listen carefully. You can play it again, and there is a slow version.</p>
+<div class="row"><button id="play">▶ Play message</button><button class="ghost" id="slow">Play slowly</button><button class="ghost" id="stop">Stop</button></div>
+<p id="nosound" class="hide"><strong>Your laptop can't play the message.</strong> Ask your teacher to read it to you.</p>
+<details><summary>For the teacher: text of the message</summary><p id="transcript"></p></details>`},
+ {id:"money",name:"The coffee stall",skill:"Logic: Victorian money",gold:"D",code:["2310"],
+  after:"The stall owner smiles: 'You're good with money!' He gives you a hot cup of tea and a golden letter. Now the inspector's safe...",
+  hints:["Work in pence. One shilling is 12 pence. Two pies and a tea cost 4 + 4 + 2 pence.","Question 3: 60 cups of 2 pence is 120 pence. How many times does 12 go into 120? The code is the three answers one after the other."],
+  html:`<p>A man at the coffee stall says: "Answer my three questions and I'll tell you where the inspector keeps his key." In Victorian London, money worked like this:</p>
+<div class="prices"><span>12 pence = 1 shilling</span><span>20 shillings = 1 pound</span></div>
+<div class="prices"><span>cup of tea: 2 pence</span><span>meat pie: 4 pence</span><span>newspaper: 1 penny</span></div>
+<ol class="q">
+<li>You buy two meat pies and a cup of tea. You pay with one shilling. How many pence do you get back?</li>
+<li>How many meat pies can you buy with one shilling?</li>
+<li>On a foggy night, the man sells 60 cups of tea. How many shillings is that?</li>
+</ol>
+<p>The code is your three answers, one after the other.</p>`},
+ {id:"safe",name:"The inspector's safe",skill:"Logic: crack the code",gold:"V",code:["3426"],
+  after:"The heavy safe opens. Inside is the box of evidence, the key to the station door and a golden letter!",
+  hints:["Start with clues 2 and 3: they give you the first and the last number.","The middle numbers together make 6. Which pairs are possible? Use clues 1, 5 and 6 to cross them out."],
+  html:`<p>The inspector's safe has a code with <strong>four numbers</strong>. He wrote six clues in his diary.</p>
+<ol class="q">
+<li>All four numbers are different.</li>
+<li>The first number is the number of letters in the word FOG.</li>
+<li>The last number is the first number times two.</li>
+<li>The second number plus the third number is the same as the last number.</li>
+<li>The second number is bigger than the third number.</li>
+<li>There is no 1 in the code.</li>
+</ol>`},
+ {id:"door",name:"The station door",skill:"Riddles",gold:"E",code:null,
+  after:"The door swings open and the cold fog comes in. You're outside! But at Scotland Yard, the guard asks for a password...",
+  hints:["Riddle 1: the most famous one in London is Big Ben. Riddle 2: a job for children in the newspaper article.","Riddle 3: it's the reason you can't see your own hands tonight."],
+  html:`<p>The station door has three riddles carved in the wood. Answer all three to open it.</p>
+<ol class="q">
+<li>I have hands, but I can't clap. I have a face, but I can't see. The most famous one in London is called Big Ben. What am I?<br><input id="r1" aria-label="Riddle 1" style="width:100%;max-width:320px"></li>
+<li>My face is black and I carry a brush. I'm small, so I can climb inside the places where smoke goes up. Who am I?<br><input id="r2" aria-label="Riddle 2" style="width:100%;max-width:320px"></li>
+<li>I'm thick and yellow-grey. I come from the river and from thousands of chimneys. When I'm here, you can't see the end of the street. What am I?<br><input id="r3" aria-label="Riddle 3" style="width:100%;max-width:320px"></li>
+</ol>`}
+];
+const pq=[
+ ["Last night, I ___ along Commercial Street.",[["K","walk"],["C","walked"]],"C"],
+ ["Suddenly I ___ a strange noise.",[["L","heard"],["M","heared"]],"L"],
+ ["A man in a top hat ___ under a gas lamp.",[["A","standed"],["U","stood"]],"U"],
+ ["When he saw me, he quickly ___ away into the fog.",[["E","ran"],["O","runned"]],"E"],
+ ["I ___ his face, because the fog was too thick.",[["T","didn't saw"],["S","didn't see"]],"S"]
+];
+const msg="Extra! Extra! Read all about it! Thick fog over London tonight! Psst! Hey, you! Yes, you, the new constable. The inspector gave me a message for you. The code for the back door is not eighteen eighty-eight. That's the year, everybody knows that! The code has four numbers. First, the number of his office: fourteen. Then the number of times the church bell rings at midnight: twelve. So it's one, four, one, two. Oh no, wait! He said the bells come first. Sorry! Now, one penny for a newspaper, sir?";
+const riddles=[["clock","clocks","bigben"],["chimneysweep","sweep","chimneysweeper"],["fog","smog","peasouper"]];
+const TOTAL=2400,PEN=120,FINAL="evidence";
+const $=i=>document.getElementById(i);
+const norm=s=>String(s||"").toLowerCase().replace(/\b(a|an|the)\b/g,"").replace(/[^a-z0-9]/g,"");
+let S={on:false,team:"",room:0,left:TOTAL,hints:rooms.map(()=>0),won:false,showAfter:false};
+let tick=null;
+
+function drawLetters(){
+  $("letters").innerHTML=rooms.map((r,i)=>`<span class="${i<S.room||S.won?'got':''}">${i<S.room||S.won?r.gold:''}</span>`).join('');
+  $("teamline").textContent=S.on?`Team ${S.team} · hints used: ${S.hints.reduce((a,b)=>a+b,0)}`:"";
+  showTime();
+}
+function showTime(){
+  const t=Math.max(0,S.left),m=Math.floor(t/60),s=t%60;
+  $("timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  $("timer").classList.toggle("low",t<300);
+}
+function run(){
+  clearInterval(tick);
+  if(S.won)return;
+  tick=setInterval(()=>{S.left--;showTime();if(S.left===0)timeUp()},1000);
+}
+function timeUp(){
+  if(S.won)return;
+  $("game").insertAdjacentHTML("afterbegin",`<div class="card solved" id="tu"><h2 style="color:var(--brick);font-size:44px">Midnight!</h2><p>The church bells ring twelve times... You reached room ${S.room+1} of ${rooms.length}. You can keep going to finish the puzzles.</p><button id="cont">Keep going</button></div>`);
+  $("cont").onclick=()=>$("tu").remove();
+}
+$("start").onclick=()=>{
+  S.team=$("team").value.trim()||"Constables";S.on=true;
+  $("intro").classList.add("hide");$("game").classList.remove("hide");
+  drawLetters();render();run();
+};
+function stepsHTML(){
+  return `<div class="steps">${rooms.map((r,i)=>`<span class="${i<S.room?'done':i===S.room?'on':''}">${i+1}. ${r.name}</span>`).join('')}<span class="${S.room===rooms.length?'on':''}">★ Scotland Yard</span></div>`;
+}
+function shake(t){const b=$("lockbox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("lmsg").textContent=t}
+function render(){
+  const g=$("game");
+  if(S.won)return win();
+  if(S.showAfter){
+    const r=rooms[S.room-1];
+    g.innerHTML=stepsHTML()+`<div class="card solved"><p>${r.after}</p><div class="big">${r.gold}</div><p>Golden letter ${S.room} of ${rooms.length}</p><button id="next">Go on</button></div>`;
+    $("next").onclick=()=>{S.showAfter=false;render()};
+    return;
+  }
+  if(S.room===rooms.length)return finalRoom();
+  const r=rooms[S.room],i=S.room;
+  const hs=r.hints.slice(0,S.hints[i]).map(h=>`<div class="hint">${h}</div>`).join('');
+  g.innerHTML=stepsHTML()+`<div class="room"><div class="card"><h2>${r.name}</h2><p class="meta" style="color:var(--soft)">${r.skill}</p>${r.html}</div>
+  <div class="lock" id="lockbox"><strong>🔒 Lock ${i+1}</strong>
+  ${r.code?`<label for="code">Enter the code</label><input id="code" autocomplete="off">`:`<span>Fill in all three riddles, then try the door.</span>`}
+  <button id="try">Open the lock</button><div class="msg" id="lmsg" aria-live="polite"></div>
+  ${hs}${S.hints[i]<2?`<button class="hintbtn" id="hint">Get a hint (−2 min)</button>`:''}</div></div>`;
+  $("try").onclick=tryLock;
+  $("code")?.addEventListener("keydown",e=>{if(e.key==="Enter")tryLock()});
+  if($("hint"))$("hint").onclick=()=>{S.hints[i]++;S.left-=PEN;drawLetters();render()};
+  if(r.id==="notebook"){
+    $("pq").innerHTML=pq.map((q,k)=>`<li>${q[0]}<div class="opts">${q[1].map(o=>`<button data-l="${o[0]}"><i>${o[0]}</i>${o[1]}</button>`).join('')}</div></li>`).join('');
+    $("pq").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};
+  }
+  if(r.id==="boy")listen();
+}
+function tryLock(){
+  const r=rooms[S.room];let ok;
+  if(r.code)ok=r.code.includes(norm($("code").value));
+  else ok=riddles.every((a,k)=>a.includes(norm($("r"+(k+1)).value)));
+  if(ok){try{speechSynthesis.cancel()}catch(e){}S.room++;S.showAfter=true;drawLetters();render();window.scrollTo(0,0)}
+  else shake(r.code?"Wrong code. Try again!":"The door doesn't move. Check your answers!");
+}
+function listen(){
+  $("transcript").textContent=msg;
+  const ss=window.speechSynthesis;
+  if(!ss){$("nosound").classList.remove("hide");return}
+  const say=rate=>{try{ss.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang="en-GB";const v=ss.getVoices().find(v=>/en-GB/i.test(v.lang))||ss.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=rate;ss.speak(u)}catch(e){$("nosound").classList.remove("hide")}};
+  $("play").onclick=()=>say(.95);$("slow").onclick=()=>say(.7);$("stop").onclick=()=>ss.cancel();
+}
+function finalRoom(){
+  $("game").innerHTML=stepsHTML()+`<div class="room"><div class="card"><h2>Scotland Yard</h2><p>You made it through the fog to Scotland Yard. The guard at the door asks for a password. Put your eight golden letters in the right order.</p><div class="prices" style="font-size:26px">${rooms.map(r=>`<span>${r.gold}</span>`).join('')}</div><p>Tip: detectives collect it to solve a case. You're carrying a whole box of it!</p></div>
+  <div class="lock" id="lockbox"><strong>🔒 Final lock</strong><label for="code">Password</label><input id="code" autocomplete="off"><button id="try">Give the password</button><div class="msg" id="lmsg" aria-live="polite"></div></div></div>`;
+  const go=()=>{if(norm($("code").value)===FINAL){S.won=true;clearInterval(tick);drawLetters();win()}else shake("The guard shakes his head. Try again!")};
+  $("try").onclick=go;$("code").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+}
+function win(){
+  const t=Math.max(0,S.left),m=Math.floor(t/60),s=t%60,h=S.hints.reduce((a,b)=>a+b,0);
+  $("game").innerHTML=`<div class="card solved"><h2 style="font-size:clamp(44px,8vw,72px);color:var(--brick)">You escaped!</h2><p>Team <strong></strong> brings the box of evidence to Scotland Yard just before midnight. The inspector shakes your hand: "Well done, constables!"</p><div class="big">${S.left>0?`${m}:${String(s).padStart(2,"0")} left`:"Finished!"}</div><p>Hints used: ${h}</p><p style="color:var(--soft)">Did you know? The real 'Jack the Ripper' was never caught. To this day, nobody knows for sure who he was.</p></div>`;
+  $("game").querySelector("strong").textContent=S.team;
+}
+drawLetters();
+$("fog").innerHTML=Array.from({length:7},(_,k)=>`<i style="top:${k*14}%;animation-duration:${40+k*9}s;animation-delay:-${k*11}s"></i>`).join('');
+}
+</script>
+</body>
+</html>
