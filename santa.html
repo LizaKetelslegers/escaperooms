@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Escape Santa's Workshop</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Mountains+of+Christmas:wght@700&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f7f4,#0c2b21);--panel:light-dark(#ffffff,#12392c);--ink:light-dark(#10241c,#f1f6f2);--soft:light-dark(#4a5f55,#b9cec3);--green:#0f4d38;--red:#c8202f;--gold:#f2b632;--line:light-dark(#d5e1da,#24533f)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Mountains of Christmas",Georgia,serif;line-height:1.05;margin:0 0 .4em}
+button{font:inherit;font-weight:800;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--red);color:#fff;cursor:pointer}
+button.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+input{font:inherit;font-size:17px;min-height:44px;padding:0 12px;border-radius:10px;border:2px solid var(--line);background:var(--panel);color:var(--ink)}
+.hide{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+header{background:var(--green);color:#fff;position:sticky;top:0;z-index:5}
+header .in{max-width:1100px;margin:auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between}
+header b{font-family:"Mountains of Christmas",serif;font-size:26px}
+#timer{font-size:28px;font-weight:800;font-variant-numeric:tabular-nums;background:#0008;padding:2px 14px;border-radius:10px}
+#timer.low{background:var(--red)}
+#letters{display:flex;gap:6px}
+#letters span{width:34px;height:40px;border-radius:8px;border:2px dashed #ffffff70;display:grid;place-items:center;font-weight:800;font-size:20px}
+#letters span.got{background:var(--gold);border:0;color:#3a2600}
+.meta{font-size:14px;opacity:.85}
+main{max-width:1100px;margin:auto;padding:24px 16px 60px;position:relative;z-index:1}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:22px}
+.hero{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:24px;align-items:center}
+.hero h1{font-size:clamp(40px,7vw,64px);color:var(--red)}
+.hero svg{width:100%;height:auto;border-radius:18px}
+@media(max-width:760px){.hero{grid-template-columns:minmax(0,1fr)}}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.steps{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.steps span{padding:6px 12px;border-radius:99px;border:2px solid var(--line);font-size:14px;font-weight:700}
+.steps span.on{border-color:var(--red);color:var(--red)}
+.steps span.done{background:var(--green);border-color:var(--green);color:#fff}
+.room{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px}
+@media(max-width:820px){.room{grid-template-columns:minmax(0,1fr)}}
+.room h2{font-size:clamp(32px,5vw,46px);color:var(--red)}
+.letter{background:light-dark(#fffaf0,#1b4636);border-radius:12px;padding:18px 20px;border-left:6px solid var(--gold);white-space:pre-line}
+.lock{background:var(--green);color:#fff;border-radius:18px;padding:20px;display:grid;gap:12px;align-content:start}
+.lock input{background:#fff;color:#10241c;border-color:#fff;font-size:22px;font-weight:800;letter-spacing:.15em;text-transform:uppercase;width:100%}
+.lock .msg{min-height:1.5em;font-weight:700}
+.lock button{background:var(--gold);color:#3a2600}
+.lock .hintbtn{background:transparent;border:2px solid #ffffff80;color:#fff}
+.hint{background:#ffffff1c;border-radius:10px;padding:10px 12px;font-size:15px}
+.shake{animation:sh .4s}
+@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+ol.q{padding-left:1.3em;display:grid;gap:12px}
+.box{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+.box span{padding:4px 12px;border-radius:8px;background:light-dark(#e7efe9,#1d4b3a);font-weight:700}
+.gap{width:9em}
+.ok{border-color:#2e9e5b!important}.bad{border-color:var(--red)!important}
+.opts{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.opts button{background:transparent;color:var(--ink);border:2px solid var(--line);font-weight:700}
+.opts button.sel{border-color:var(--red);background:light-dark(#fde8ea,#4a1c22)}
+.opts i{font-style:normal;background:var(--gold);color:#3a2600;border-radius:6px;padding:0 7px;margin-right:6px}
+.solved{text-align:center;padding:40px 22px}
+.sym{display:grid;gap:10px;font-size:clamp(24px,5vw,34px);margin:14px 0}.sym b{margin-left:10px}
+.deer{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:10px 0}.deer span{border:2px dashed var(--line);border-radius:10px;padding:14px 4px;text-align:center;font-weight:800}
+.safe{display:grid;gap:10px;margin-top:12px}.safe div{display:flex;flex-wrap:wrap;align-items:center;gap:6px}.safe span{width:40px;height:44px;display:grid;place-items:center;background:var(--green);color:#fff;border-radius:8px;font-size:22px;font-weight:800}.safe p{margin:0 0 0 8px;flex:1 1 220px}
+.big{font-size:64px;font-weight:800;color:var(--gold);font-family:"Mountains of Christmas",serif}
+details{margin-top:18px;font-size:14px;color:var(--soft)}
+.snow{position:fixed;inset:0;pointer-events:none;z-index:0;overflow:hidden}
+.snow i{position:absolute;top:-10px;width:6px;height:6px;border-radius:50%;background:#fff;opacity:.7;animation:fall linear infinite}
+@keyframes fall{to{transform:translateY(105vh)}}
+</style>
+</head>
+<body>
+<header><div class="in">
+  <b>Escape Santa's Workshop</b>
+  <div id="letters" aria-label="Golden letters"></div>
+  <div class="meta" id="teamline"></div>
+  <div id="timer" aria-live="off">40:00</div>
+</div></header>
+<div class="snow" id="snow" aria-hidden="true"></div>
+<main id="app">
+  <section class="hero" id="intro">
+    <div>
+      <h1>Escape Santa's Workshop</h1>
+      <p>It's Christmas Eve. Jack Frost has frozen every door in Santa's workshop, and the sleigh must leave tonight. Work as a team, open <strong>eight locked rooms</strong> with puzzles in English and logic, and collect the <strong>golden letters</strong>. You have <strong>40 minutes</strong>.</p>
+      <p>Stuck? Every room has two hints, but each hint costs you <strong>2 minutes</strong>.</p>
+      <div class="row"><input id="team" placeholder="Team name" aria-label="Team name"><button id="start">Start the clock</button></div>
+    </div>
+    <svg viewBox="0 0 400 300" role="img" aria-label="Snowy workshop with a locked door at night">
+      <rect width="400" height="300" fill="#0b2a20"/>
+      <circle cx="330" cy="60" r="28" fill="#f6efd6"/>
+      <g fill="#fff" opacity=".8"><circle cx="40" cy="40" r="2"/><circle cx="120" cy="70" r="2"/><circle cx="210" cy="30" r="2"/><circle cx="280" cy="110" r="2"/><circle cx="70" cy="130" r="2"/><circle cx="370" cy="150" r="2"/></g>
+      <path d="M0 250 Q100 225 200 245 T400 240 V300 H0Z" fill="#eef4f1"/>
+      <rect x="110" y="140" width="180" height="110" fill="#8a2a1f"/>
+      <path d="M95 145 L200 75 L305 145Z" fill="#f4f7f4"/>
+      <rect x="175" y="180" width="50" height="70" rx="4" fill="#4a1a12"/>
+      <rect x="187" y="205" width="26" height="22" rx="4" fill="#f2b632"/><path d="M193 205 v-8 a7 7 0 0 1 14 0 v8" stroke="#f2b632" stroke-width="4" fill="none"/>
+      <rect x="125" y="165" width="34" height="30" fill="#f2b632"/><rect x="241" y="165" width="34" height="30" fill="#f2b632"/>
+      <path d="M40 250 l25 -70 l25 70Z M52 215 h26" fill="#1f6b4a"/><path d="M320 252 l22 -60 l22 60Z" fill="#1f6b4a"/>
+      <circle cx="65" cy="178" r="4" fill="#f2b632"/>
+    </svg>
+  </section>
+  <div id="game" class="hide"></div>
+</main>
+
+<script>
+{
+const rooms=[
+ {id:"pip",name:"Pip's cupboard",skill:"Reading",gold:"E",code:["482"],
+  after:"Click! The cookie cupboard opens. Pip the elf jumps out, hands you a golden letter and points to the elves' diary on the table.",
+  hints:["Read the three questions at the end of the letter first. Then look for the answers in the text.","Careful: seven o'clock and ten o'clock are traps. How many elves tried to repair the machine?"],
+  html:`<p>You find a note under the door. Read it carefully.</p>
+<div class="letter">Dear friends,
+
+Help! I'm Pip, Santa's youngest elf, and I'm hiding in the cookie cupboard with twelve gingerbread men. Last night, Jack Frost froze every door in the workshop.
+
+This morning at seven o'clock, Santa found the toy machine broken. Four elves tried to repair it, but they only made it worse. Now it makes socks instead of toys! Six other elves are still asleep in the attic, so they can't help.
+
+The sleigh has to leave at eight o'clock tonight, not at ten like last year. And there's another problem: two reindeer, Dasher and Comet, have a cold. They need hot chocolate before they can fly.
+
+To open my cupboard, you need a code with three numbers:
+• first: the number of elves who tried to repair the machine
+• second: the time the sleigh has to leave tonight
+• third: the number of reindeer with a cold
+
+Please hurry!
+Pip</div>`},
+ {id:"diary",name:"The elves' diary",skill:"Past simple",gold:"D",code:["star"],
+  after:"The diary falls open and a golden letter drops out. Behind the bookcase you hear a loud noise: the broken toy machine!",
+  hints:["Choose a verb from the box for each sentence and put it in the past simple. Two verbs are not used.","These are irregular verbs. The first letters of your four answers make a word you put on top of a Christmas tree."],
+  html:`<p>The diary is locked with a word lock. Fill in the <strong>past simple</strong> of the right verb. The <strong>first letters</strong> of your answers make the code.</p>
+<div class="box"><span>buy</span><span>eat</span><span>fall</span><span>run</span><span>sing</span><span>take</span></div>
+<div class="letter">December 23rd. What a crazy day in the workshop!</div>
+<ol class="q">
+<li>In the morning, we <input class="gap" id="g1" aria-label="Gap 1"> Christmas songs for three hours.</li>
+<li>Then Rudolph <input class="gap" id="g2" aria-label="Gap 2"> the wrong road and got lost in the snow.</li>
+<li>At lunch, Santa <input class="gap" id="g3" aria-label="Gap 3"> forty cookies!</li>
+<li>In the evening, the reindeer <input class="gap" id="g4" aria-label="Gap 4"> around the stable because they were so excited.</li>
+</ol>
+<div class="row"><button class="ghost" id="checkg">Check my verbs</button><span id="gres"></span></div>`},
+ {id:"sock",name:"The sock machine",skill:"Logic: symbol maths",gold:"R",code:["32"],
+  after:"The machine stops making socks and starts making toys again! A golden letter rolls out. Then you smell cookies: Mrs Claus' kitchen is next door.",
+  hints:["You can't start with line 1. Look at lines 2 and 3 together: the star is in both. Try some numbers for the star.","The star is 4. Now find the tree, the gift and the bell. In the last line: multiply first, then add and subtract!"],
+  html:`<p>The toy machine only makes socks. To repair it, find the value of each symbol and enter the answer of the last line. Every symbol is a whole number. Careful: <strong>multiply first</strong>, then add and subtract!</p>
+<div class="sym">
+<div>🎄 + 🎄 + 🎁 <b>= 26</b></div>
+<div>🎁 + ⭐ <b>= 10</b></div>
+<div>🎄 − ⭐ <b>= 6</b></div>
+<div>🔔 × 🔔 + ⭐ <b>= 13</b></div>
+<div>🎁 + 🎄 × 🔔 − ⭐ <b>= ?</b></div>
+</div>`},
+ {id:"kitchen",name:"Mrs Claus' kitchen",skill:"Present simple or continuous",gold:"E",code:["gifts"],
+  after:"The oven door swings open. Inside, next to a tray of warm cookies, lies a golden letter. Outside, the reindeer are fighting about their places in front of the sleigh...",
+  hints:["Words like 'Look!', 'Shh!' and 'right now' mean: present continuous. 'Every year', 'usually' and 'never' mean: present simple.","Each correct answer has a letter. Together they make a five-letter word: something under the Christmas tree."],
+  html:`<p>Mrs Claus left a recipe card with five sentences. Choose the right form. Each correct answer gives you a letter for the code.</p>
+<ol class="q" id="pq"></ol>`},
+ {id:"lineup",name:"The reindeer line-up",skill:"Logic: who stands where?",gold:"N",code:["vcbd"],
+  after:"The reindeer are happy with their places and give you a golden letter. Then you hear a phone ringing in the stable...",
+  hints:["Draw four boxes on paper: 1 is the front, 4 is the back. Clue 1 tells you who is in box 4.","Comet and Blitzen always stand together, Comet first. Try both places for them and check clue 3."],
+  html:`<p>Four reindeer must stand in a line in front of the sleigh: <strong>Blitzen, Comet, Dasher and Vixen</strong>. Number 1 is at the front, number 4 at the back. Read the clues and find the right order.</p>
+<ol class="q">
+<li>Dasher is at the back of the line.</li>
+<li>Comet stands right in front of Blitzen.</li>
+<li>Vixen doesn't want to stand next to Blitzen.</li>
+</ol>
+<div class="deer"><span>1<br><small>front</small></span><span>2</span><span>3</span><span>4<br><small>back</small></span></div>
+<p>The code is the <strong>first letters</strong> of the reindeer, from front to back.</p>`},
+ {id:"stable",name:"The stable",skill:"Listening",gold:"I",code:["319"],
+  after:"The stable door opens and Rudolph slides down from the roof. He is very happy and gives you a golden letter. But he has bad news: Santa's safe is frozen too!",
+  hints:["Don't use the first code in the message. Santa changed it.","Listen to the end: Mrs Claus changes the order of the numbers. Where does the nine go?"],
+  html:`<p>The phone in the stable rings. It's a voice message. Listen carefully. You can play it again, and there is a slow version.</p>
+<div class="row"><button id="play">▶ Play message</button><button class="ghost" id="slow">Play slowly</button><button class="ghost" id="stop">Stop</button></div>
+<p id="nosound" class="hide"><strong>Your laptop can't play the message.</strong> Ask your teacher to read it to you.</p>
+<details><summary>For the teacher: text of the message</summary><p id="transcript"></p></details>`},
+ {id:"safe",name:"Santa's safe",skill:"Logic: crack the code",gold:"R",code:["042"],
+  after:"The safe opens! Inside is the key to the gate and a golden letter. Only the frozen gate is left!",
+  hints:["Start with 7 3 8: nothing is correct. Cross out 7, 3 and 8 in all the other lines.","Look at 6 8 2 again: 6 and 8 can't be in the code (check line 2 and 4). So the 2 is correct, in the last place. Now use 2 0 6 and 6 1 4."],
+  html:`<p>Santa's safe has a code with three numbers. Santa left five clues. Use them to find the code.</p>
+<div class="safe">
+<div><span>6</span><span>8</span><span>2</span><p>One number is correct and in the right place.</p></div>
+<div><span>6</span><span>1</span><span>4</span><p>One number is correct, but in the wrong place.</p></div>
+<div><span>2</span><span>0</span><span>6</span><p>Two numbers are correct, but both are in the wrong place.</p></div>
+<div><span>7</span><span>3</span><span>8</span><p>Nothing is correct.</p></div>
+<div><span>7</span><span>8</span><span>0</span><p>One number is correct, but in the wrong place.</p></div>
+</div>`},
+ {id:"gate",name:"The frozen gate",skill:"Riddles",gold:"E",code:null,
+  after:"The ice cracks and the gate opens! Santa's sleigh is right in front of you. But it needs a password...",
+  hints:["Riddle 1: it stands in your living room in December. Riddle 2: you build it outside in winter.","Riddle 3: you make them with your feet when you walk in the snow."],
+  html:`<p>Jack Frost wrote three riddles on the gate. Answer all three in English to melt the ice.</p>
+<ol class="q">
+<li>I have needles, but I can't sew. I have lights, but I'm not a lamp. In January, people throw me out. What am I?<br><input id="r1" aria-label="Riddle 1" style="width:100%;max-width:320px"></li>
+<li>I'm made of snow. I have a carrot for a nose and stones for eyes. When the sun comes out, I disappear. What am I?<br><input id="r2" aria-label="Riddle 2" style="width:100%;max-width:320px"></li>
+<li>The more of these you take, the more you leave behind you in the snow. What are they?<br><input id="r3" aria-label="Riddle 3" style="width:100%;max-width:320px"></li>
+</ol>`}
+];
+const pq=[
+ ["Look! It ___ outside.",[["K","snows"],["G","is snowing"]],"G"],
+ ["Santa ___ presents to children every year.",[["I","delivers"],["O","is delivering"]],"I"],
+ ["Shh! The baby reindeer ___.",[["E","sleeps"],["F","is sleeping"]],"F"],
+ ["The elves usually ___ at six o'clock.",[["P","are getting up"],["T","get up"]],"T"],
+ ["Santa never ___ a child on his list.",[["S","forgets"],["A","is forgetting"]],"S"]
+];
+const msg="Hello? Hello! It's Rudolph. I'm on the roof of the stable and I can't get down. Listen carefully! The old code for the stable door was one, two, two, five. But Santa changed it yesterday, so don't use that one! The new code has three numbers. First, the number of reindeer, with me. That's nine. Then the number of days in December: thirty-one. So it's nine, three, one. No, wait! Mrs Claus says the code starts with the three and the one. So put the nine at the end. Hurry up, it's freezing up here!";
+const verbs=["sang","took","ate","ran"];
+const riddles=[["tree","christmastree","fir","firtree","pinetree"],["snowman"],["footsteps","footprints","steps","prints"]];
+const TOTAL=2400,PEN=120;
+const $=i=>document.getElementById(i);
+const norm=s=>String(s||"").toLowerCase().replace(/\b(a|an|the)\b/g,"").replace(/[^a-z0-9]/g,"");
+let S={on:false,team:"",room:0,left:TOTAL,hints:rooms.map(()=>0),won:false,showAfter:false};
+let tick=null;
+
+function drawLetters(){
+  $("letters").innerHTML=rooms.map((r,i)=>`<span class="${i<S.room||S.won?'got':''}">${i<S.room||S.won?r.gold:''}</span>`).join('');
+  $("teamline").textContent=S.on?`Team ${S.team} · hints used: ${S.hints.reduce((a,b)=>a+b,0)}`:"";
+  showTime();
+}
+function showTime(){
+  const t=Math.max(0,S.left),m=Math.floor(t/60),s=t%60;
+  $("timer").textContent=`${String(m).padStart(2,"0")}:${String(s).padStart(2,"0")}`;
+  $("timer").classList.toggle("low",t<300);
+}
+function run(){
+  clearInterval(tick);
+  if(S.won)return;
+  tick=setInterval(()=>{S.left--;showTime();if(S.left<=0){clearInterval(tick);timeUp()}},1000);
+}
+function timeUp(){
+  if(S.won)return;
+  $("game").insertAdjacentHTML("afterbegin",`<div class="card solved" id="tu"><h2 style="color:var(--red);font-size:44px">Time's up!</h2><p>The sleigh is still frozen... You reached room ${S.room+1} of ${rooms.length}. You can keep going to finish the puzzles.</p><button id="cont">Keep going</button></div>`);
+  $("cont").onclick=()=>$("tu").remove();
+}
+$("start").onclick=()=>{
+  S.team=$("team").value.trim()||"Elves";S.on=true;
+  $("intro").classList.add("hide");$("game").classList.remove("hide");
+  drawLetters();render();run();
+};
+function stepsHTML(){
+  return `<div class="steps">${rooms.map((r,i)=>`<span class="${i<S.room?'done':i===S.room?'on':''}">${i+1}. ${r.name}</span>`).join('')}<span class="${S.room===rooms.length?'on':''}">★ The sleigh</span></div>`;
+}
+function render(){
+  const g=$("game");
+  if(S.won){return win()}
+  if(S.showAfter){
+    const r=rooms[S.room-1];
+    g.innerHTML=stepsHTML()+`<div class="card solved"><p>${r.after}</p><div class="big">${r.gold}</div><p>Golden letter ${S.room} of ${rooms.length}</p><button id="next">Go on</button></div>`;
+    $("next").onclick=()=>{S.showAfter=false;render()};
+    return;
+  }
+  if(S.room===rooms.length)return finalRoom();
+  const r=rooms[S.room],i=S.room;
+  const hs=r.hints.slice(0,S.hints[i]).map(h=>`<div class="hint">${h}</div>`).join('');
+  g.innerHTML=stepsHTML()+`<div class="room"><div class="card"><h2>${r.name}</h2><p class="meta" style="color:var(--soft)">${r.skill}</p>${r.html}</div>
+  <div class="lock" id="lockbox"><strong>🔒 Lock ${i+1}</strong>
+  ${r.code?`<label for="code">Enter the code</label><input id="code" autocomplete="off">`:`<span>Fill in all three riddles, then try the gate.</span>`}
+  <button id="try">Open the lock</button><div class="msg" id="lmsg" aria-live="polite"></div>
+  ${hs}${S.hints[i]<2?`<button class="hintbtn" id="hint">Get a hint (−2 min)</button>`:''}</div></div>`;
+  $("try").onclick=tryLock;
+  $("code")?.addEventListener("keydown",e=>{if(e.key==="Enter")tryLock()});
+  if($("hint"))$("hint").onclick=()=>{S.hints[i]++;S.left-=PEN;drawLetters();render()};
+  if(r.id==="diary")$("checkg").onclick=()=>{let n=0;verbs.forEach((v,k)=>{const el=$("g"+(k+1)),ok=norm(el.value)===v;n+=ok;el.classList.toggle("ok",ok);el.classList.toggle("bad",!ok&&el.value.trim()!=="")});$("gres").textContent=`${n} of 4 correct`};
+  if(r.id==="kitchen"){
+    $("pq").innerHTML=pq.map((q,k)=>`<li>${q[0]}<div class="opts">${q[1].map(o=>`<button data-q="${k}" data-l="${o[0]}"><i>${o[0]}</i>${o[1]}</button>`).join('')}</div></li>`).join('');
+    $("pq").onclick=e=>{const b=e.target.closest("button");if(!b)return;b.parentNode.querySelectorAll("button").forEach(x=>x.classList.remove("sel"));b.classList.add("sel")};
+  }
+  if(r.id==="stable")listen();
+}
+function tryLock(){
+  const r=rooms[S.room];let ok;
+  if(r.code)ok=r.code.includes(norm($("code").value));
+  else ok=riddles.every((a,k)=>a.includes(norm($("r"+(k+1)).value)));
+  if(ok){try{speechSynthesis.cancel()}catch(e){}S.room++;S.showAfter=true;drawLetters();render();window.scrollTo(0,0)}
+  else{const b=$("lockbox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("lmsg").textContent=r.code?"Wrong code. Try again!":"The ice doesn't melt. Check your answers!"}
+}
+function listen(){
+  $("transcript").textContent=msg;
+  const ss=window.speechSynthesis;
+  if(!ss){$("nosound").classList.remove("hide");return}
+  const say=rate=>{try{ss.cancel();const u=new SpeechSynthesisUtterance(msg);u.lang="en-GB";const v=ss.getVoices().find(v=>/en-GB/i.test(v.lang))||ss.getVoices().find(v=>/^en/i.test(v.lang));if(v)u.voice=v;u.rate=rate;ss.speak(u)}catch(e){$("nosound").classList.remove("hide")}};
+  $("play").onclick=()=>say(.95);$("slow").onclick=()=>say(.7);$("stop").onclick=()=>ss.cancel();
+}
+function finalRoom(){
+  $("game").innerHTML=stepsHTML()+`<div class="room"><div class="card"><h2>Santa's sleigh</h2><p>The sleigh is ready, but the engine needs a password. Put your eight golden letters in the right order. Which animals pull Santa's sleigh?</p><div class="box" style="font-size:28px">${rooms.map(r=>`<span>${r.gold}</span>`).join('')}</div><p>Tip: Rudolph is one of them.</p></div>
+  <div class="lock" id="lockbox"><strong>🛷 Final lock</strong><label for="code">Password</label><input id="code" autocomplete="off"><button id="try">Start the sleigh</button><div class="msg" id="lmsg" aria-live="polite"></div></div></div>`;
+  const go=()=>{if(["reindeer","reindeers"].includes(norm($("code").value))){S.won=true;clearInterval(tick);drawLetters();win()}else{const b=$("lockbox");b.classList.remove("shake");void b.offsetWidth;b.classList.add("shake");$("lmsg").textContent="The engine coughs... Try again!"}};
+  $("try").onclick=go;$("code").addEventListener("keydown",e=>{if(e.key==="Enter")go()});
+}
+function win(){
+  const t=Math.max(0,S.left),m=Math.floor(t/60),s=t%60,h=S.hints.reduce((a,b)=>a+b,0);
+  $("game").innerHTML=`<div class="card solved"><h2 style="font-size:clamp(44px,8vw,72px);color:var(--red)">You escaped!</h2><p>The sleigh takes off at eight o'clock and Santa waves at team <strong></strong>. Merry Christmas!</p><div class="big">${S.left>0?`${m}:${String(s).padStart(2,"0")} left`:"Finished!"}</div><p>Hints used: ${h}</p></div>`;
+  $("game").querySelector("strong").textContent=S.team;
+}
+drawLetters();
+$("snow").innerHTML=Array.from({length:40},()=>`<i style="left:${Math.random()*100}%;animation-duration:${6+Math.random()*8}s;animation-delay:-${Math.random()*14}s;transform:scale(${.5+Math.random()})"></i>`).join('');
+}
+</script>
+</body>
+</html>
